@@ -6,7 +6,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('kundli.' 
 const HUE = { Lagna: 'var(--c9)', Sun: 'var(--c10)', Moon: 'var(--c11)', Mars: 'var(--c12)', Mercury: 'var(--c13)', Jupiter: 'var(--c14)', Venus: 'var(--c15)', Saturn: 'var(--c16)', Rahu: 'var(--c17)', Ketu: 'var(--c18)', Uranus: 'var(--c19)', Neptune: 'var(--c20)', Pluto: 'var(--c21)', good: 'var(--c13)', bad: 'var(--c12)', mix: 'var(--c20)', cusp: 'var(--ss)' };
 const nowD = new Date(), today = `${nowD.getFullYear()}-${K.two(nowD.getMonth() + 1)}-${K.two(nowD.getDate())}`, DEL = { place: 'Delhi, India', lat: 28.65, lon: 77.23, tz: 'Asia/Kolkata' };
 const SAMPLE = { '': { name: 'Independent India (sample)', date: '1947-08-15', time: '00:00', ...DEL }, b: { name: 'Sample groom', date: '1994-11-08', time: '06:45', ...DEL }, g: { name: 'Sample bride', date: '1996-02-21', time: '18:20', ...DEL }, p: { date: today, ...DEL } };
-const set = { ayan: 'lahiri', node: 'mean', style: 'north', lang: 'en', calc: 'soft', theme: 'auto', ...load('settings', {}) }, opt = () => ({ ayan: set.ayan, node: set.node, calc: set.calc });
+const set = { ayan: 'lahiri', node: 'mean', style: 'south', lang: 'ta', calc: 'soft', theme: 'auto', ...load('settings', {}) }, opt = () => ({ ayan: set.ayan, node: set.node, calc: set.calc });
 let cities = [], saved = load('saved', []), vals = {}, cur, view = 'D1', sel = 1, tool = 'day', rp = 'Daily', sign = null, age = null, chat = [], busy = false, made = false;
 const FK = ['', 'b', 'g', 'p'], id = (k, n) => n + (k && '-' + k), NM = ['name', 'date', 'time', 'place', 'lat', 'lon', 'tz', 'sex', 'wed', 'job', 'kpn', 'dst'];
 const WED = ['Single', 'Married', 'Divorced', 'In a relationship', 'Complicated', 'Widowed'], JOB = ['Student', 'Business person', 'Employee', 'Retired', 'Homemaker'];
@@ -54,7 +54,7 @@ const row = (r, i) => `<tr class="${r.now ? 'now' : ''}">${r.map((v, j) => j ? `
 const html = b => b.t === 'h' ? `<h3 class="gap">${esc(b.s)}</h3>` : b.t === 'p' ? `<p>${esc(b.s)}</p>`
   : b.t === 'kv' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<table class="kv"><tbody>${b.rows.map(row).join('')}</tbody></table></div>`
   : b.t === 'table' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="scroll" tabindex="0"><table class="${b.wide || b.head.length > 4 ? 'wide' : ''}"><thead><tr>${b.head.map((h, i) => `<th${i ? '' : ' class="name"'}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(row).join('')}</tbody></table></div></div>`
-  : b.t === 'break' ? '' : b.t === 'panel' ? `<div class="card panel">${typeof b.icon === 'number' ? `<i aria-hidden="true">${String.fromCodePoint(0x2648 + b.icon)}\uFE0E</i>` : `<img alt="" src="${pic(b.icon)}">`}<h3>${esc(b.title)}</h3><p>${esc(K.caps(b.text))}</p>${b.chips ? `<div class="chipr">${b.chips.map(a => `<span>${esc(a[1])}: <b>${esc(a[0])}</b></span>`).join('')}</div>` : ''}</div>`
+  : b.t === 'break' ? '' : b.t === 'panel' ? `<div class="card panel">${typeof b.icon === 'number' ? `<i aria-hidden="true">${String.fromCodePoint(0x2648 + b.icon)}\uFE0E</i>` : `<img alt="" src="${pic(b.icon)}">`}<h3>${esc(b.title)}</h3><p>${esc(K.caps(b.text)).replace(/\u2060(.*)\n/g, '<b class="lb">$1</b>')}</p>${b.chips ? `<div class="chipr">${b.chips.map(a => `<span>${esc(a[1])}: <b>${esc(a[0])}</b></span>`).join('')}</div>` : ''}</div>`
   : b.t === 'info' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="info">${b.items.map(a => `<div><b>${esc(a[1])}</b><span>${esc(a[0])}</span></div>`).join('')}</div></div>`
   : b.t === 'bodies' ? `<div class="bod">${b.items.map(a => `<div><img alt="" src="${pic(a.n)}"><b>${T(a.n)}</b><span>${esc(a.a)}</span><span>${esc(a.b)}</span></div>`).join('')}</div>`
   : b.t === 'charts' ? `<div class="charts">${b.items.map(c => `<figure><figcaption>${esc(c.title)}</figcaption>${svg(c)}</figure>`).join('')}</div>`
@@ -230,8 +230,8 @@ function listing() {
 /* ---------- routing ---------- */
 const TABS = ['kundli', 'matching', 'panchang', 'horoscope'];
 function show() {
-  const h = location.hash.slice(1), tb = /^t-([1-9])$/.exec(h), k = tb ? KT[tb[1]][1][0] : h.startsWith('k-') && K.GROUPS.some(g => g[1].some(a => a[0] === h.slice(2))) ? h.slice(2) : '', t = !made ? 'new' : k ? 'kundli' : TABS.includes(h) ? h : 'new', first = t === 'new';
-  $('v-new').hidden = !first; $('nav').hidden = $('foot').hidden = first;
+  const h = location.hash.slice(1), tb = /^t-([1-9])$/.exec(h), k = tb ? KT[tb[1]][1][0] : h.startsWith('k-') && K.GROUPS.some(g => g[1].some(a => a[0] === h.slice(2))) ? h.slice(2) : '', front = h === '' || !made && h !== 'new', t = !made || front ? 'new' : k ? 'kundli' : TABS.includes(h) ? h : 'new', first = t === 'new';
+  $('v-new').hidden = !first || front; $('v-front').hidden = !front; document.body.classList.toggle('front', front); if (front) { $('fgo').hidden = !made; $('fgo').textContent = `${T('Continue with')}: ${cur?.p.name || ''}`; $('langs').innerHTML = window.LANGS.map(([c, n]) => `<button type="button" data-l="${c}" lang="${c}" aria-pressed="${c === set.lang}">${n}</button>`).join(''); } $('nav').hidden = $('foot').hidden = first;
   TABS.forEach(x => $('v-' + x).hidden = x !== t || !!k); $('v-section').hidden = !k || first; document.querySelectorAll('nav a').forEach(a => a.hash === '#' + t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('ktabs').hidden = t !== 'kundli'; if (first) return; shut = !!tb; if (t === 'kundli') tabs(k); if (k) section(k); else ({ kundli: () => { home(); wall(); }, matching, panchang, horoscope: horo, ask: drawChat })[t]();
 }
@@ -240,7 +240,7 @@ const hostTheme = document.documentElement.dataset.theme;
 function theme() { const v = set.theme === 'auto' ? hostTheme : set.theme, d = document.documentElement.dataset; if (v) d.theme = v; else delete d.theme; }
 /* settings changed: recalculate the open chart without touching the form */
 function redo() { cur = { p: cur.p, c: J.chart(cur.p, opt()) }; $('ayan2').value = set.ayan; show(); }
-function lang() { K.lang = set.lang; document.documentElement.lang = set.lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t)); $('qin').placeholder = T('Ask about this kundli'); $('note').placeholder = T('Write notes for this kundli'); FK.forEach(build); }
+function lang() { K.lang = set.lang; document.documentElement.lang = set.lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t)); document.title = T('BRAND'); $('qin').placeholder = T('Ask about this kundli'); $('note').placeholder = T('Write notes for this kundli'); FK.forEach(build); }
 function start(d) {
   let last = load('last', null); if (last?.name === SAMPLE[''].name && last.date === SAMPLE[''].date) last = null; made = !!last;
   for (const k of FK) vals[k] = { ...SAMPLE[k], ...(k === '' && last || {}), ...(d?.vals?.[k] || {}) };
@@ -254,7 +254,8 @@ $('chart').onclick = $('chart').onkeydown = e => { const g = e.target.closest('.
 document.addEventListener('click', e => { if (e.target.id === 'parse') parse(); });
 $('note').oninput = () => { const n = load('notes', {}); n[noteKey()] = $('note').value; save('notes', n); };
 $('share').onclick = async () => { const { p, c } = cur, s = [p.name, `${K.dateText(p.date)}, ${p.time}, ${p.place}`, `${T('Lagna')}: ${K.sg(c.asc.sign)}`, ...J.PLANETS.map(n => `${T(n)}: ${K.sg(c.planets[n].sign)} ${K.dms(c.planets[n].deg)}, ${K.nk(c.planets[n].nak)} ${c.planets[n].pada}`)].join('\n'); try { await navigator.clipboard.writeText(s); $('share').textContent = T('Copied'); setTimeout(() => $('share').textContent = T('Copy to share'), 1500); } catch {} };
-$('edit').onclick = () => { location.hash = 'new'; }; $('opn').onclick = $('opn2').onclick = () => { openList(); $('sheet').showModal(); }; $('gear').onclick = () => $('prefs').showModal(); $('pdf').onclick = () => { picker(); $('print').showModal(); };
+$('edit').onclick = () => { location.hash = 'new'; }; $('fnew').onclick = () => { location.hash = 'new'; }; $('fgo').onclick = () => { location.hash = 'kundli'; }; $('langs').onclick = e => { const b = e.target.closest('button'); if (b) { $('lang').value = b.dataset.l; $('lang').onchange(); $('langs').querySelector('[aria-pressed=true]').focus(); } }; document.querySelectorAll('[data-logo]').forEach(e => { e.src = K.LOGO; });
+$('opn').onclick = $('opn2').onclick = $('opn3').onclick = () => { openList(); $('sheet').showModal(); }; $('gear').onclick = () => $('prefs').showModal(); $('pdf').onclick = () => { picker(); $('print').showModal(); };
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 $('tools').onclick = e => { const b = e.target.closest('button'); if (b) { tool = b.dataset.k; const x = $('tools').scrollLeft; panchang(); $('tools').scrollLeft = x; } };
 $('pan').onclick = e => { const mb = e.target.closest('[data-m]'), k2 = e.target.closest('[data-mk]'); if (k2) { mk = k2.dataset.mk; panchang(); return; } if (mb) { const [y, m] = $('date-p').value.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +mb.dataset.m, 1)); $('date-p').value = d.toISOString().slice(0, 10); panchang(); return; } const b = e.target.closest('[data-d]'); if (b) { $('date-p').value = b.dataset.d; tool = 'day'; panchang(); } };

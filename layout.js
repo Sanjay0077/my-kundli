@@ -12,6 +12,13 @@ Colours|வண்ணக் குறிப்பு|रंग संकेत|�
 Mixed|கலவை|मिश्रित|మిశ్రమం
 Unfavourable|பாதகம்|अशुभ|ప్రతికూలం`.split('\n')) { const [en, ta, hi, te] = r.split('|'); window.DICT[en] = { en, ta, hi, te }; }
 /* English sentences that start with a stored phrase get their capital letter */
+Object.assign(window.DICT, {
+  BRAND: { en: 'Om Namasivaya Jothida Sasthira Padasalai', ta: 'ஓம் நமசிவாய ஜோதிட சாஸ்திர பாடசாலை', hi: 'ॐ नमः शिवाय ज्योतिष शास्त्र पाठशाला', te: 'ఓం నమఃశివాయ జ్యోతిష శాస్త్ర పాఠశాల' },
+  MOTTO: { en: 'Live well and prosper. May the sastra grow.', ta: 'வாழ்க வளமுடன், வளர்க சாஸ்திரம்', hi: 'सुखी रहें, समृद्ध रहें। शास्त्र की वृद्धि हो।', te: 'సుఖసంతోషాలతో వర్ధిల్లండి. శాస్త్రం వృద్ధి చెందాలి.' },
+  'Create a kundli': { en: 'Create a kundli', ta: 'ஜாதகம் கணிக்க', hi: 'कुंडली बनाएँ', te: 'జాతకం చూడండి' },
+  'Continue with': { en: 'Continue with', ta: 'தொடர்க', hi: 'आगे बढ़ें', te: 'కొనసాగించండి' },
+  FRONT: { en: 'Birth chart, dasha, marriage matching, panchang and a full PDF report.', ta: 'ஜாதக கட்டங்கள், தசா புக்தி, திருமணப் பொருத்தம், பஞ்சாங்கம், முழு PDF அறிக்கை.', hi: 'कुंडली चक्र, दशा, विवाह मिलान, पंचांग और पूरी PDF रिपोर्ट।', te: 'జాతక చక్రాలు, దశలు, వివాహ పొంతన, పంచాంగం, పూర్తి PDF నివేదిక.' }
+});
 K.caps = s => String(s).replace(/(^|[.!?]\s)([a-z])/g, (_, a, b) => a + b.toUpperCase());
 K.pdfPlan = (S, { p: P, c }, keys) => {
   const has = k => keys.includes(k), all = K.GROUPS.flatMap(g => g[1]), name = k => T(all.find(a => a[0] === k)[1]), out = [], q = c.planets, br = { t: 'break' };

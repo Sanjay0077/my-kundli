@@ -1,4 +1,4 @@
-# My Kundli
+# ஓம் நமசிவாய ஜோதிட சாஸ்திர பாடசாலை
 
 A kundli (birth chart), matching and panchang app in English, Tamil, Hindi and Telugu.
 It is a static site: no server, no build step. All calculation happens in the browser, and saved kundlis stay on that device.
@@ -14,6 +14,7 @@ It is a static site: no server, no build step. All calculation happens in the br
 
 - Planet positions: [Astronomy Engine](https://github.com/cosinekitty/astronomy) 2.1.19, MIT License (see THIRD-PARTY.txt)
 - Places: [GeoNames](https://www.geonames.org/), CC BY 4.0, and city-timezones
+- Report cover picture: Shiva, Parvati and Ganesha by Ravi Varma (1848-1906), [Wellcome Collection](https://wellcomecollection.org/works/dmv7fu7a), Public Domain Mark
 - Fonts: Plus Jakarta Sans and Noto Sans, from Google Fonts
 
 Astrology is a traditional belief system, not a scientific prediction.

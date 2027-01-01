@@ -8,7 +8,7 @@ K.report = async (sections, titles, person, onPage) => {
   const pages = []; let cv, x, y, no = 0, head = '', hue = PC[0], pick = 0;
   const font = (s, w = 400) => { x.font = `${w} ${s}px ${FF}`; }, txt = (s, a, b, o = {}) => { font(o.size || 20, o.w); x.fillStyle = o.c || INK; x.textAlign = o.a || 'left'; x.fillText(s, a, b); };
   const fit = (s, a, b, w, o) => { let z = o.size; font(z, o.w); while (x.measureText(s).width > w && z > 10) font(--z, o.w); txt(s, a, b, { ...o, size: z }); };
-  const wrap = (s, w, size, wt) => { font(size, wt); const out = []; let l = ''; for (const k of String(s).split(' ')) { const t = l ? l + ' ' + k : k; if (x.measureText(t).width > w && l) { out.push(l); l = k; } else l = t; } out.push(l); return out; };
+  const wrap = (s, w, size, wt) => { font(size, wt); const out = []; for (const part of String(s).split('\n')) { let l = ''; for (const k of part.split(' ')) { const t = l ? l + ' ' + k : k; if (x.measureText(t).width > w && l) { out.push(l); l = k; } else l = t; } out.push(l); } return out; };
   const box = (a, b, w, h, r, f, st) => { x.beginPath(); x.roundRect(a, b, w, h, r); if (f) { x.fillStyle = f; x.fill(); } if (st) { x.strokeStyle = st; x.lineWidth = 1.5; x.stroke(); } };
   const flush = async () => { if (!cv) return; const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86)); pages.push(new Uint8Array(await b.arrayBuffer())); cv = null; onPage?.(pages.length); await new Promise(r => setTimeout(r)); };
   const canvas = () => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); };

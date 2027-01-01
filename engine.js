@@ -75,6 +75,14 @@
      and checked on 14 others: small lunar terms and the time correction are left out, and the Sun is an unperturbed orbit. */
   const LT = [[3, 0, -1, 0, -3.21], [2, 1, 1, 0, -2.92], [4, -1, -2, 0, 2.73], [0, 2, -1, 0, -2.57], [2, 2, -1, 0, -2.52], [2, 1, -2, 0, 2.49], [2, -1, 0, -2, 2.15], [4, 0, 1, 0, 1.98], [0, 0, 4, 0, 1.93], [4, -1, 0, 0, 1.87], [1, 0, -2, 0, -1.75], [2, 1, 0, -2, -1.44], [0, 0, 2, -2, -1.37], [1, 1, 1, 0, 1.26], [3, 0, -2, 0, -1.22], [4, 0, -3, 0, 1.19], [2, -1, 2, 0, 1.18], [0, 2, 1, 0, -1.16], [1, 1, -1, 0, 1.08], [2, 0, 3, 0, 1.06]];
   const HC = { Mercury: [-26.9, -9.8, -13.5, 6.8], Venus: [-2.4, -14.1, 4.9, 3.5], Mars: [9.6, 37.5, -44.4, -27.1], Jupiter: [6.4, -11.6, -100, 43.5] };
+  /* the outer planets: a smooth gap fitted to 39 charts from 1925 to 2045, as [factor for the longitude terms, factor for the distance terms] */
+  const OG = {Uranus: [143.32, 155.81, -386.48, -1064.52, -98.19, 243.59, 8.77, 15.5, -4.5, 30.3, -49.02, -1.93, 192.16, 384.43, 1078.51, 328.64, -252.47], Neptune: [-11.05, 269.69, -66.7, 78.92, -250.53, -16.78, 0.86, -31.71, -3.8, 290.2, -179.85, -61.5], Pluto: [-508.26, -426.11, 40.16, -152.9, -360.19, -15.77, -1.11, -28.35, -1.49]};
+  function outerGap(b, t, e, ecl) {
+    const T = t.tt / 36525, D = Math.PI / 180; if (T < -.76 || T > (b === 'Neptune' ? .32 : .462)) return 0;
+    const h = ecl(A.HelioVector(b, t)), g = h.map((v, i) => v - e[i]), L = Math.atan2(h[1], h[0]), G = Math.atan2(g[1], g[0]), r = Math.hypot(h[0], h[1]) / Math.hypot(g[0], g[1]), k = r * Math.cos(G - L), s = r * Math.sin(L - G), a = (50.08 + 1222.114 * T) * D - L, j = (34.35 + 3034.906 * T) * D - L, { sin, cos } = Math;
+    const P = [1, T, T * T], l = [sin(L), cos(L)], sl = [sin(a), cos(a)], jl = [sin(j), cos(j)], [x, y] = { Uranus: [[...P, T ** 3, ...l, sin(2 * L), cos(2 * L), ...sl, ...jl], [...P, ...l]], Neptune: [[...P, ...l, ...sl, ...jl], P], Pluto: [[...P, ...l, ...sl, ...jl], []] }[b];
+    return [...x.map(v => v * k), ...y.map(v => v * s)].reduce((m, v, i) => m + v * OG[b][i], 0);
+  }
   function softGap(t) {
     const T = t.tt / 36525, q = x => x * Math.PI / 180, sin = Math.sin, cos = Math.cos, D = q(297.8501921 + 445267.1114034 * T), M = q(357.5291092 + 35999.0502909 * T), m = q(134.9633964 + 477198.8675055 * T), F = q(93.272095 + 483202.0175233 * T), V = q(181.98 + 58517.816 * T), Ju = q(34.35 + 3034.906 * T), E = q(100.466 + 35999.373 * T);
     const lag = (t.tt - t.ut) * 86400 * .549, g = { Asc: -24, Rahu: -13, Ketu: -13, Saturn: -6 };
@@ -83,6 +91,7 @@
     const ecl = v => { const k = q(23.4392911), y = v.y * cos(k) + v.z * sin(k); return [Math.atan2(y, v.x) / Math.PI * 180, Math.hypot(v.x, v.y, v.z)]; }, dif = (a, b) => (mod(a - b + 180, 360) - 180) * 3600, e = A.HelioVector('Earth', t), sun = ecl({ x: -e.x, y: -e.y, z: -e.z });
     g.Sun = dif(sun[0], ecl(A.GeoVector('Sun', t, true))[0]) + dS + 2;
     for (const b in HC) { const h = A.HelioVector(b, t), pl = ecl(h), ge = ecl({ x: h.x - e.x, y: h.y - e.y, z: h.z - e.z }), w = sun[1] / ge[1] * cos(q(ge[0] - sun[0])), k = pl[1] / ge[1] * cos(q(ge[0] - pl[0])), c = HC[b]; g[b] = dif(ge[0], ecl(A.GeoVector(b, t, true))[0]) + w * dS + k * (c[0] + c[1] * T + c[2] * sin(q(pl[0])) + c[3] * cos(q(pl[0]))) + 2; }
+    const flat = v => [v.x, v.y * cos(q(23.4392911)) + v.z * sin(q(23.4392911))], E0 = flat(e); for (const b of ['Uranus', 'Neptune', 'Pluto']) g[b] = outerGap(b, t, E0, flat);
     return g;
   }
   function chartAt(ms, p, o) {
@@ -99,7 +108,7 @@
     const asc = place(r360(ascendant(t, p.lat, p.lon) - ay + G('Asc')));
     for (const b of PLANETS) out[b].house = mod(out[b].sign - asc.sign, 12) + 1;
     const outer = {};
-    for (const b of ['Uranus', 'Neptune', 'Pluto']) { const a = tropical(b, t); outer[b] = place(r360(a - ay)); outer[b].retro = mod(tropical(b, t2) - a + 180, 360) < 180; outer[b].house = mod(outer[b].sign - asc.sign, 12) + 1; }
+    for (const b of ['Uranus', 'Neptune', 'Pluto']) { const a = tropical(b, t); outer[b] = place(r360(a - ay + G(b))); outer[b].retro = mod(tropical(b, t2) - a + 180, 360) < 180; outer[b].house = mod(outer[b].sign - asc.sign, 12) + 1; }
     /* the Vedic day runs from sunrise to sunrise */
     const obs = new A.Observer(p.lat, p.lon, 0), ev = (dir, from) => { const r = A.SearchRiseSet('Sun', obs, dir, A.MakeTime(new Date(from)), 1.1); return r ? r.date.getTime() : from + DAY / 2; };
     let rise = ev(1, ms - 1.02 * DAY); for (let x = ev(1, rise + 60000); x <= ms; x = ev(1, x + 60000)) rise = x;

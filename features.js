@@ -199,7 +199,7 @@
   }
 
   /* ---------- Saturn: sade sati and small panoti ---------- */
-  function sadeSati(c, o, years = 120) {
+  function sadeSati(c, o, years = o.calc === 'classic' ? 120 : 120 * 360 / 365.25) {
     const end = c.ms + years * YR, M = c.planets.Moon.sign, f = ms => Math.floor(sid('Saturn', ms, o) / 30), out = []; let s = c.ms, cur = f(s), from = s;
     const push = (a, b, g) => { const k = mod(g - M, 12), type = { 11: 'rising', 0: 'peak', 1: 'setting', 3: 'small', 7: 'small' }[k]; if (type) out.push({ sign: g, type, start: a, end: b }); };
     for (let x = s + 8 * DAY; x < end; x += 8 * DAY) { const g = f(x); if (g !== cur) { let lo = x - 8 * DAY, hi = x; while (hi - lo > 60000) { const m = (lo + hi) / 2; f(m) === cur ? lo = m : hi = m; } push(from, hi, cur); cur = g; from = hi; } }

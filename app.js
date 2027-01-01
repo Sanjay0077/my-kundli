@@ -2,10 +2,11 @@
 {
 const J = window.Jyotish, Ft = window.Feat, K = window.K, T = K.T, $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('kundli.' + k)) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('kundli.' + k, JSON.stringify(v)); } catch {} };
-const HUE = { Lagna: '#ffb3a2', Sun: '#ffb84d', Moon: '#d5dcea', Mars: '#ff8f7a', Mercury: '#8fdcae', Jupiter: '#ffe07a', Venus: '#f7b6dc', Saturn: '#9fb8f0', Rahu: '#c9bfce', Ketu: '#d8b48c', Uranus: '#9fdfe0', Neptune: '#a9c6ff', Pluto: '#d9b3b3', good: '#8fdcae', bad: '#ff8f7a' };
+/* planet colours: for the light theme, for the dark theme */
+const HUE = { Lagna: 'light-dark(#b3260f,#ffb3a2)', Sun: 'light-dark(#8a4b00,#ffb84d)', Moon: 'light-dark(#4a5875,#d5dcea)', Mars: 'light-dark(#b3200f,#ff8f7a)', Mercury: 'light-dark(#146c3a,#8fdcae)', Jupiter: 'light-dark(#775200,#ffe07a)', Venus: 'light-dark(#a3206f,#f7b6dc)', Saturn: 'light-dark(#2f4b9e,#9fb8f0)', Rahu: 'light-dark(#5f5266,#c9bfce)', Ketu: 'light-dark(#74481a,#d8b48c)', Uranus: 'light-dark(#0f6365,#9fdfe0)', Neptune: 'light-dark(#28559c,#a9c6ff)', Pluto: 'light-dark(#7c3f3f,#d9b3b3)', good: 'light-dark(#146c3a,#8fdcae)', bad: 'light-dark(#b3200f,#ff8f7a)' };
 const nowD = new Date(), today = `${nowD.getFullYear()}-${K.two(nowD.getMonth() + 1)}-${K.two(nowD.getDate())}`, DEL = { place: 'Delhi, India', lat: 28.65, lon: 77.23, tz: 'Asia/Kolkata' };
 const SAMPLE = { '': { name: 'Independent India (sample)', date: '1947-08-15', time: '00:00', ...DEL }, b: { name: 'Sample groom', date: '1994-11-08', time: '06:45', ...DEL }, g: { name: 'Sample bride', date: '1996-02-21', time: '18:20', ...DEL }, p: { date: today, ...DEL } };
-const set = { ayan: 'lahiri', node: 'mean', style: 'north', lang: 'en', calc: 'soft', ...load('settings', {}) }, opt = () => ({ ayan: set.ayan, node: set.node, calc: set.calc });
+const set = { ayan: 'lahiri', node: 'mean', style: 'north', lang: 'en', calc: 'soft', theme: 'auto', ...load('settings', {}) }, opt = () => ({ ayan: set.ayan, node: set.node, calc: set.calc });
 let cities = [], saved = load('saved', []), vals = {}, cur, view = 'D1', sel = 1, tool = 'day', rp = 'Daily', sign = null, age = null, chat = [], busy = false, made = false;
 const FK = ['', 'b', 'g', 'p'], id = (k, n) => n + (k && '-' + k), NM = ['name', 'date', 'time', 'place', 'lat', 'lon', 'tz', 'sex', 'wed', 'job', 'kpn', 'dst'];
 const WED = ['Single', 'Married', 'Divorced', 'In a relationship', 'Complicated', 'Widowed'], JOB = ['Student', 'Business person', 'Employee', 'Retired', 'Homemaker'];
@@ -47,7 +48,7 @@ function read(k) {
 }
 
 /* ---------- drawing blocks ---------- */
-const svg = (ch, live) => { const g = K.geometry(ch, set.style); return `<svg viewBox="0 0 400 400" role="${live ? 'group' : 'img'}" aria-label="${esc(ch.title)}">` + g.cells.map(c => `<polygon class="hs${c.house === 1 && !ch.houses ? ' lg' : ''}${live && c.house === sel ? ' on' : ''}" points="${c.pts}"${live ? ` data-h="${c.house}" tabindex="0" role="button" aria-label="${T('House')} ${c.house}, ${K.sg(c.sign)}"` : ''}/>`).join('') + g.texts.map(t => `<text x="${t.x}" y="${t.y}" font-size="${t.size}" fill="#e3d2e7">${t.label ? esc(t.label) : t.parts.map(a => `<tspan fill="${HUE[a.n] || '#fff'}">${esc(a.s)}</tspan>`).join(' ')}</text>`).join('') + (g.center ? `<text x="200" y="206" font-size="17" fill="#fff">${esc(g.center)}</text>` : '') + '</svg>'; };
+const svg = (ch, live) => { const g = K.geometry(ch, set.style); return `<svg viewBox="0 0 400 400" role="${live ? 'group' : 'img'}" aria-label="${esc(ch.title)}">` + g.cells.map(c => `<polygon class="hs${c.house === 1 && !ch.houses ? ' lg' : ''}${live && c.house === sel ? ' on' : ''}" points="${c.pts}"${live ? ` data-h="${c.house}" tabindex="0" role="button" aria-label="${T('House')} ${c.house}, ${K.sg(c.sign)}"` : ''}/>`).join('') + g.texts.map(t => `<text x="${t.x}" y="${t.y}" font-size="${t.size}" style="fill:light-dark(#5b4560,#e3d2e7)">${t.label ? esc(t.label) : t.parts.map(a => `<tspan style="fill:${HUE[a.n] || 'var(--si)'}">${esc(a.s)}</tspan>`).join(' ')}</text>`).join('') + (g.center ? `<text x="200" y="206" font-size="17" style="fill:var(--si)">${esc(g.center)}</text>` : '') + '</svg>'; };
 const pics = {}, pic = n => pics[n] ||= K.icon(n).toDataURL();
 const row = (r, i) => `<tr class="${r.now ? 'now' : ''}">${r.map((v, j) => j ? `<td>${esc(v)}</td>` : `<th class="name" scope="row">${esc(v)}</th>`).join('')}</tr>`;
 const html = b => b.t === 'h' ? `<h3 class="gap">${esc(b.s)}</h3>` : b.t === 'p' ? `<p>${esc(b.s)}</p>`
@@ -110,7 +111,7 @@ function section(k) {
 function matching() {
   const b = read('b'), g = read('g'); if (!b || !g) return; const B = J.chart(b, opt()), G = J.chart(g, opt()), r = J.match(B, G), V = { Chatushpada: 'Quadruped', Manava: 'Human', Jalachara: 'Water', Vanachara: 'Wild', Keeta: 'Insect' };
   const tv = x => { const i = J.RASHI.indexOf(x); return i >= 0 ? K.sg(i) : T(V[x] || x); };
-  $('score').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${r.total} / 36"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff26" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ff5a3c" stroke-width="12" stroke-linecap="round" pathLength="36" stroke-dasharray="${r.total} 36" transform="rotate(-90 60 60)"/><text x="60" y="70" font-size="31" fill="#fff">${r.total}</text></svg><p>${esc(b.name)} + ${esc(g.name)}<br><span class="sub">${r.total} ${T('out of 36')}. ${T(r.total < 18 ? 'Below 18, the traditional minimum' : 'Above 18, the traditional minimum')}</span></p>`;
+  $('score').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${r.total} / 36"><circle cx="60" cy="60" r="50" fill="none" style="stroke:var(--sl)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ff5a3c" stroke-width="12" stroke-linecap="round" pathLength="36" stroke-dasharray="${r.total} 36" transform="rotate(-90 60 60)"/><text x="60" y="70" font-size="31" style="fill:var(--si)">${r.total}</text></svg><p>${esc(b.name)} + ${esc(g.name)}<br><span class="sub">${r.total} ${T('out of 36')}. ${T(r.total < 18 ? 'Below 18, the traditional minimum' : 'Above 18, the traditional minimum')}</span></p>`;
   const po = Ft.porutham(B, G), ck = Ft.pairChecks(B, G, Date.now()), yn = v => T(v ? 'Present' : 'Not present'), en = c => { const d = c.dasha.find(x => x.end > Date.now()); return d ? K.day(d.end, b.tz) : '–'; }, sc = po.reduce((a, x) => a + x.v, 0);
   $('por').innerHTML = `<p><b>${sc} / 10</b></p><div class="por">${po.map(x => `<div class="${x.ok ? 'ok' : ''}"><b>${T(x.k)}</b>${T(x.ok ? 'Matches' : x.v ? 'Average match' : 'Does not match')}</div>`).join('')}</div>` + html({ t: 'table', head: ['', T('Groom'), T('Bride'), T('Status')], rows: [[T('Kuja Dosham'), yn(ck.kuja[0]), yn(ck.kuja[1])], [`${T('Papa Samya')} (${T('Papa points')})`, ...ck.papa], [`${T('Dasa Sandhi')} (${T('Running dasha ends')})`, en(B), en(G)]].map((a, i) => [...a, T(ck.ok[i] ? 'Satisfactory' : 'Not satisfactory')]) });
   $('koota').innerHTML = r.rows.map(x => `<div class="ko"><div><b>${T(x.name)}</b><b>${x.got} / ${x.max}</b></div><span class="m"><i style="width:${x.got / x.max * 100}%"></i></span><div class="small"><span>${tv(x.boy)}</span><span>${tv(x.girl)}</span></div></div>`).join('');
@@ -123,7 +124,7 @@ let mk = 'Marriage';
 function sky(r) {
   const pt = f => [300 - 260 * Math.cos(Math.PI * f), 150 - 120 * Math.sin(Math.PI * f)], fr = ms => (ms - r.rise) / (r.set - r.rise), arc = (a, b) => 'M' + Array.from({ length: 41 }, (_, i) => pt(a + (b - a) * i / 40).map(v => v.toFixed(1)).join(' ')).join('L');
   const a = fr(r.rahu[0]), b = fr(r.rahu[1]), [lx, ly] = pt((a + b) / 2), f = fr(Date.now()), [sx, sy] = pt(f);
-  return `<svg viewBox="0 0 600 170" role="img" aria-label="${T('Rahu Kaal')}"><path d="M10 150H590" stroke="#8d6795" stroke-width="2"/><path d="${arc(0, 1)}" fill="none" stroke="#ffffff40" stroke-width="5"/><path d="${arc(a, b)}" fill="none" stroke="#ff5a3c" stroke-width="10" stroke-linecap="round"/><text x="${300 + (lx - 300) * .62}" y="${ly + 44}" font-size="22" fill="#fff">${T('Rahu Kaal')}</text>${f >= 0 && f <= 1 ? `<circle cx="${sx}" cy="${sy}" r="14" fill="#ffb84d" stroke="#2b1230" stroke-width="4"/>` : ''}</svg>`;
+  return `<svg viewBox="0 0 600 170" role="img" aria-label="${T('Rahu Kaal')}"><path d="M10 150H590" stroke="#8d6795" stroke-width="2"/><path d="${arc(0, 1)}" fill="none" style="stroke:light-dark(#dccbd8,#6b5571)" stroke-width="5"/><path d="${arc(a, b)}" fill="none" stroke="#ff5a3c" stroke-width="10" stroke-linecap="round"/><text x="${300 + (lx - 300) * .62}" y="${ly + 44}" font-size="22" style="fill:var(--si)">${T('Rahu Kaal')}</text>${f >= 0 && f <= 1 ? `<circle cx="${sx}" cy="${sy}" r="14" fill="#ffb84d" style="stroke:var(--fig)" stroke-width="4"/>` : ''}</svg>`;
 }
 function panchang() {
   const p = read('p'); $('tools').innerHTML = TOOLS.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === tool}">${T(n)}</button>`).join(''); if (!p) return;
@@ -228,13 +229,15 @@ function show() {
   $('ktabs').hidden = t !== 'kundli'; if (first) return; shut = !!tb; if (t === 'kundli') tabs(k); if (k) section(k); else ({ kundli: home, matching, panchang, horoscope: horo, ask: drawChat })[t]();
 }
 function run(k) { if (k === '') { const p = read(''); if (!p) return false; const other = JSON.stringify(p) !== JSON.stringify(cur?.p); cur = { p, c: J.chart(p, opt()) }; if (other) { age = null; sign = null; chat = []; } show(); return true; } show(); return true; }
+const hostTheme = document.documentElement.dataset.theme;
+function theme() { const v = set.theme === 'auto' ? hostTheme : set.theme, d = document.documentElement.dataset; if (v) d.theme = v; else delete d.theme; }
 /* settings changed: recalculate the open chart without touching the form */
 function redo() { cur = { p: cur.p, c: J.chart(cur.p, opt()) }; $('ayan2').value = set.ayan; show(); }
 function lang() { K.lang = set.lang; document.documentElement.lang = set.lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t)); $('qin').placeholder = T('Ask about this kundli'); $('note').placeholder = T('Write notes for this kundli'); FK.forEach(build); }
 function start(d) {
   let last = load('last', null); if (last?.name === SAMPLE[''].name && last.date === SAMPLE[''].date) last = null; made = !!last;
   for (const k of FK) vals[k] = { ...SAMPLE[k], ...(k === '' && last || {}), ...(d?.vals?.[k] || {}) };
-  $('lang').innerHTML = window.LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); for (const k of ['lang', 'ayan', 'node', 'style', 'calc']) { $(k).value = set[k]; $(k).onchange = () => { set[k] = $(k).value; save('settings', set); if (k === 'lang') lang(); redo(); }; }
+  $('lang').innerHTML = window.LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); theme(); for (const k of ['lang', 'theme', 'ayan', 'node', 'style', 'calc']) { $(k).value = set[k]; $(k).onchange = () => { set[k] = $(k).value; save('settings', set); if (k === 'lang') lang(); theme(); redo(); }; }
   lang(); if (!run('')) { made = false; vals[''] = { ...SAMPLE[''] }; build(''); run(''); }
   if (!made) { vals[''] = { ...(d?.vals?.[''] || {}) }; build(''); }
 }

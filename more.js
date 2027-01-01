@@ -19,6 +19,7 @@ const GEM = { Sun: 'Ruby', Moon: 'Pearl', Mars: 'Coral', Mercury: 'Emerald', Jup
 const root = n => { while (n > 9) n = [...String(n)].reduce((a, b) => a + +b, 0); return n; };
 /* western aspects: angle, orb allowed, weight when exact */
 const ASP = [['Conjunction', 0, 15, 10], ['Opposition', 180, 15, 10], ['Trine', 120, 6, 3], ['Square', 90, 6, 3], ['Sextile', 60, 6, 3], ['Semi-square', 45, 1, 1], ['Novile', 40, 1, 1], ['Quintile', 72, 1, 1], ['Sesquiquadrate', 135, 1, 1], ['Quincunx', 150, 1, 1]];
+F.ASP = ASP;
 const aspect = F.aspect = (a, b) => { const x = mod(a - b, 360), s = x > 180 ? 360 - x : x; for (const [n, g, o, w] of ASP) { const d = Math.abs(s - g); if (d < o) return { name: n, orb: d, weight: w * (1 - d / o) }; } return null; };
 const LK = { own: ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'], perm: ['Sun', 'Jupiter', 'Mars', 'Moon', 'Jupiter', 'Mercury Ketu', 'Venus Mercury', 'Mars Saturn', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter Rahu'], luck: ['Mars', 'Moon', 'Mercury', 'Moon', 'Sun', 'Ketu', 'Venus', 'Moon', 'Saturn', 'Saturn', 'Jupiter', 'Rahu'], ex: ['Sun', 'Moon', 'Rahu', 'Jupiter', '', 'Mercury Rahu', 'Saturn', '', 'Ketu', 'Mars', '', 'Venus Ketu'], de: ['Saturn', '', 'Ketu', 'Mars', '', 'Venus Ketu', 'Sun', 'Moon', 'Rahu', 'Jupiter', '', 'Mercury Rahu'] };
 F.LU = LU;

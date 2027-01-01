@@ -73,14 +73,15 @@ K.GROUPS = [['Basics', [['details', 'Basic details'], ['charts', 'Charts'], ['pl
 const NV = ['200,0 300,100 200,200 100,100', '0,0 200,0 100,100', '0,0 100,100 0,200', '0,200 100,100 200,200 100,300', '0,200 100,300 0,400', '0,400 100,300 200,400', '200,400 100,300 200,200 300,300', '200,400 300,300 400,400', '400,400 300,300 400,200', '400,200 300,300 200,200 300,100', '400,200 300,100 400,0', '400,0 300,100 200,0'];
 const NC = [[200, 92, 3, 200, 184], [100, 32, 4, 100, 90], [36, 100, 2, 86, 106], [96, 200, 3, 180, 206], [36, 300, 2, 86, 306], [100, 370, 4, 100, 322], [200, 308, 3, 200, 228], [300, 370, 4, 300, 322], [364, 300, 2, 314, 306], [304, 200, 3, 220, 206], [364, 100, 2, 314, 106], [300, 32, 4, 300, 90]];
 const SG = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
-K.geometry = (ch, style) => {
-  const cells = [], texts = [], put = (x, y, a, per) => { const z = a.length > 6 ? 13 : a.length > 3 ? 15 : 17, rows = []; for (let i = 0; i < a.length; i += per) rows.push(a.slice(i, i + per)); rows.forEach((r, i) => texts.push({ x, y: y + (i - (rows.length - 1) / 2) * (z + 4) + 5, size: z, parts: r })); };
-  const north = style === 'north' && !ch.houses;
+/* big: a thumbnail with larger letters and no sign names */
+K.geometry = (ch, style, big) => {
+  const cells = [], texts = [], put = (x, y, a, per) => { if (ch.deg && big) a = a.filter(v => v.n !== 'cusp').map(v => ({ ...v, s: v.s.split(' ')[0] })); const deg = ch.deg && !big; if (deg) per = 1; else if (big) per = a.length > 6 ? 3 : per === 2 ? 1 : 2; const z = deg ? Math.min(13, Math.floor(74 / Math.max(a.length, 1)) - 1) : ch.num ? (big ? 34 : 26) : big ? (a.length > 6 ? 17 : per === 1 && a.length > 2 ? 22 : a.length > 4 ? 19 : 25) : a.length > 6 ? 13 : a.length > 3 ? 15 : 17, gap = deg ? 1.5 : big ? 2 : 4, rows = []; for (let i = 0; i < a.length; i += per) rows.push(a.slice(i, i + per)); rows.forEach((r, i) => texts.push({ x, y: y + (i - (rows.length - 1) / 2) * (z + gap) + z * .33, size: z, parts: r })); };
+  const north = style === 'north' && !ch.houses && !ch.deg;
   for (let z = 0; z < 12; z++) {
     const house = J.mod(z - ch.first, 12) + 1;
-    if (north) { const i = house - 1, [x, y, n, sx, sy] = NC[i]; cells.push({ pts: NV[i], house, sign: z }); texts.push({ x: sx, y: sy, size: 14, label: String(z + 1) }); put(x, y, ch.at[z], n); }
-    else { const [x, y] = SG[z].map(v => v * 100); cells.push({ pts: `${x},${y} ${x + 100},${y} ${x + 100},${y + 100} ${x},${y + 100}`, house, sign: z }); texts.push({ x: x + 50, y: y + 19, size: K.lang === 'en' ? 13 : 12, label: ch.houses ? `${T('House')} ${z + 1}` : T(J.SIGNS[z]) }); put(x + 50, y + 60, house === 1 && !ch.houses ? [{ s: T('Lg'), n: 'Lagna' }, ...ch.at[z]] : ch.at[z], 3); }
+    if (north) { const i = house - 1, [x, y, n, sx, sy] = NC[i]; cells.push({ pts: NV[i], house, sign: z }); texts.push({ x: sx, y: sy + (big ? 3 : 0), size: big ? 18 : 14, label: String(z + 1) }); put(x, y, ch.at[z], n); }
+    else { const [x, y] = SG[z].map(v => v * 100); cells.push({ pts: `${x},${y} ${x + 100},${y} ${x + 100},${y + 100} ${x},${y + 100}`, house, sign: z }); if (!big) texts.push({ x: x + 50, y: y + 17, size: K.lang === 'en' ? 13 : 12, label: ch.houses ? `${T('House')} ${z + 1}` : T(J.SIGNS[z]) }); put(x + 50, y + (big ? 50 : 59), house === 1 && !ch.houses && !ch.num ? [{ s: T('Lg'), n: 'Lagna' }, ...ch.at[z]] : ch.at[z], 3); }
   }
-  return { cells, texts, center: north ? '' : ch.title };
+  return { cells, texts, mid: north || big ? [] : ch.mid ? ch.mid.map((s, i) => ({ s, y: 206 + (i - (ch.mid.length - 1) / 2) * 24, size: i ? 13 : 17 })) : [{ s: ch.title, y: 206, size: 16 }] };
 };
 }

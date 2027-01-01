@@ -72,13 +72,14 @@
     for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; mod(asc(m) - a0, 360) < want ? lo = m : hi = m; } return placidus(ms, lat, hi, ay);
   }
   function kp(c, p, o) {
-    const t = at(c.ms), ay = J.ayanamsa('kp', t), lag = J.ayanamsa(o.ayan, t), real = placidus(c.ms, p.lat, p.lon, ay), cu = HORARY[p.kpn - 1] !== undefined ? horaryCusps(c.ms, p.lat, HORARY[p.kpn - 1] + 1e-7, ay) : real, pl = {};
-    for (const n of J.PLANETS) { const l = r360(c.planets[n].lon + lag - ay); pl[n] = { lon: l, lords: subs(l), house: inHouse(l, cu) }; }
+    const t = at(c.ms), soft = o.calc !== 'classic', lon0 = J.ayanamsa('kp', t), ay = lon0 + (soft ? 22 / 3600 : 0), lag = J.ayanamsa(o.ayan, t), cay = lon0 + (soft ? 46 / 3600 : 0), real = placidus(c.ms, p.lat, p.lon, cay), cu = HORARY[p.kpn - 1] !== undefined ? horaryCusps(c.ms, p.lat, HORARY[p.kpn - 1] + 1e-7, cay) : real, pl = {};
+    for (const n of J.PLANETS) { const l = r360(c.planets[n].lon + lag - ay - (soft && (n === 'Rahu' || n === 'Ketu') ? 5 / 3600 : 0)); pl[n] = { lon: l, lords: subs(l), house: inHouse(l, cu) }; }
+    const outer = {}; for (const n in c.outer) { const l = r360(c.outer[n].lon + lag - ay); outer[n] = { lon: l, lords: subs(l) }; }
     const own = n => cu.map((x, i) => LORD[Math.floor(x / 30)] === n ? i + 1 : 0).filter(Boolean);
     for (const n in pl) { const s = pl[n].lords[1]; pl[n].sig = [[pl[s].house], [pl[n].house], own(s), own(n)]; pl[n].all = [...new Set(pl[n].sig.flat())].sort((a, b) => a - b); }
     const dayLord = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'][c.wd];
     const a = subs(real[0]), m = pl.Moon.lords;
-    return { ayan: ay, cusps: cu.map(x => ({ lon: x, lords: subs(x) })), planets: pl, ruling: [['lagnaStar', a[1]], ['lagnaSign', a[0]], ['moonStar', m[1]], ['moonSign', m[0]], ['dayLord', dayLord], ['lagnaSub', a[2]], ['moonSub', m[2]]] };
+    return { ayan: ay, cusps: cu.map(x => ({ lon: x, lords: subs(x) })), planets: pl, outer, ruling: [['lagnaStar', a[1]], ['lagnaSign', a[0]], ['moonStar', m[1]], ['moonSign', m[0]], ['dayLord', dayLord], ['lagnaSub', a[2]], ['moonSub', m[2]]] };
   }
 
   /* ---------- friendship ---------- */

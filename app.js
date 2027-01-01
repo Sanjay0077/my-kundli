@@ -3,7 +3,7 @@
 const J = window.Jyotish, Ft = window.Feat, K = window.K, T = K.T, $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('kundli.' + k)) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('kundli.' + k, JSON.stringify(v)); } catch {} };
 /* planet colours: for the light theme, for the dark theme */
-const HUE = { Lagna: 'var(--c9)', Sun: 'var(--c10)', Moon: 'var(--c11)', Mars: 'var(--c12)', Mercury: 'var(--c13)', Jupiter: 'var(--c14)', Venus: 'var(--c15)', Saturn: 'var(--c16)', Rahu: 'var(--c17)', Ketu: 'var(--c18)', Uranus: 'var(--c19)', Neptune: 'var(--c20)', Pluto: 'var(--c21)', good: 'var(--c13)', bad: 'var(--c12)' };
+const HUE = { Lagna: 'var(--c9)', Sun: 'var(--c10)', Moon: 'var(--c11)', Mars: 'var(--c12)', Mercury: 'var(--c13)', Jupiter: 'var(--c14)', Venus: 'var(--c15)', Saturn: 'var(--c16)', Rahu: 'var(--c17)', Ketu: 'var(--c18)', Uranus: 'var(--c19)', Neptune: 'var(--c20)', Pluto: 'var(--c21)', good: 'var(--c13)', bad: 'var(--c12)', mix: 'var(--c20)', cusp: 'var(--ss)' };
 const nowD = new Date(), today = `${nowD.getFullYear()}-${K.two(nowD.getMonth() + 1)}-${K.two(nowD.getDate())}`, DEL = { place: 'Delhi, India', lat: 28.65, lon: 77.23, tz: 'Asia/Kolkata' };
 const SAMPLE = { '': { name: 'Independent India (sample)', date: '1947-08-15', time: '00:00', ...DEL }, b: { name: 'Sample groom', date: '1994-11-08', time: '06:45', ...DEL }, g: { name: 'Sample bride', date: '1996-02-21', time: '18:20', ...DEL }, p: { date: today, ...DEL } };
 const set = { ayan: 'lahiri', node: 'mean', style: 'north', lang: 'en', calc: 'soft', theme: 'auto', ...load('settings', {}) }, opt = () => ({ ayan: set.ayan, node: set.node, calc: set.calc });
@@ -48,7 +48,7 @@ function read(k) {
 }
 
 /* ---------- drawing blocks ---------- */
-const svg = (ch, live) => { const g = K.geometry(ch, set.style); return `<svg viewBox="0 0 400 400" role="${live ? 'group' : 'img'}" aria-label="${esc(ch.title)}">` + g.cells.map(c => `<polygon class="hs${c.house === 1 && !ch.houses ? ' lg' : ''}${live && c.house === sel ? ' on' : ''}" points="${c.pts}"${live ? ` data-h="${c.house}" tabindex="0" role="button" aria-label="${T('House')} ${c.house}, ${K.sg(c.sign)}"` : ''}/>`).join('') + g.texts.map(t => `<text x="${t.x}" y="${t.y}" font-size="${t.size}" style="fill:var(--c22)">${t.label ? esc(t.label) : t.parts.map(a => `<tspan style="fill:${HUE[a.n] || 'var(--si)'}">${esc(a.s)}</tspan>`).join(' ')}</text>`).join('') + (g.center ? `<text x="200" y="206" font-size="17" style="fill:var(--si)">${esc(g.center)}</text>` : '') + '</svg>'; };
+const svg = (ch, live, big) => { const g = K.geometry(ch, set.style, big); return `<svg viewBox="0 0 400 400" ${big ? 'aria-hidden="true"' : `role="${live ? 'group' : 'img'}" aria-label="${esc(ch.title)}"`}>` + g.cells.map(c => `<polygon class="hs${c.house === 1 && !ch.houses ? ' lg' : ''}${live && c.house === sel ? ' on' : ''}" points="${c.pts}"${live ? ` data-h="${c.house}" tabindex="0" role="button" aria-label="${T('House')} ${c.house}, ${K.sg(c.sign)}"` : ''}/>`).join('') + g.texts.map(t => `<text x="${t.x}" y="${t.y}" font-size="${t.size}" style="fill:var(--c22)">${t.label ? esc(t.label) : t.parts.map(a => `<tspan style="fill:${HUE[a.n] || 'var(--si)'}">${esc(a.s)}</tspan>`).join(' ')}</text>`).join('') + g.mid.map(m => `<text x="200" y="${m.y}" font-size="${m.size}" style="fill:var(--si)">${esc(m.s)}</text>`).join('') + '</svg>'; };
 const pics = {}, pic = n => pics[n] ||= K.icon(n).toDataURL();
 const row = (r, i) => `<tr class="${r.now ? 'now' : ''}">${r.map((v, j) => j ? `<td>${esc(v)}</td>` : `<th class="name" scope="row">${esc(v)}</th>`).join('')}</tr>`;
 const html = b => b.t === 'h' ? `<h3 class="gap">${esc(b.s)}</h3>` : b.t === 'p' ? `<p>${esc(b.s)}</p>`
@@ -85,8 +85,15 @@ function home() {
   $('house').innerHTML = `<b>${T('House')} ${sel}: ${K.sg(z)}</b> (${T('lord')}: ${T(J.SIGN_LORD[z])})<br>${in9.length ? in9.map(T).join(', ') : T('No planets')}<br><span class="small">${T('H' + sel)}. ${T('Tap any house.')}</span>`;
   if (document.activeElement !== $('note')) $('note').value = load('notes', {})[noteKey()] || '';
 }
+/* every chart of the kundli, small; a tap shows it large */
+let all = [], at = 0;
+function wall() {
+  const g = secs().wall(); all = g.flatMap(a => a[1]); let i = 0;
+  $('wall').innerHTML = `<h3 style="font-size:22px;margin-bottom:4px">${T('All charts')} (${all.length})</h3><p class="small">${T('Tap a chart to see it large.')}</p>` + g.map(([n, a]) => `<h3 class="gap">${T(n)}</h3><div class="thumbs">${a.map(c => `<button type="button" data-i="${i++}">${svg(c, false, true)}<span>${esc(c.title)}</span></button>`).join('')}</div>`).join('');
+}
+function zoom(i) { at = (i + all.length) % all.length; $('sh4').textContent = all[at].title; $('zc').innerHTML = svg(all[at]); $('zi').textContent = `${at + 1} / ${all.length}`; }
 /* One row of tabs on the kundli page. A tab with several sections shows them as headings; one opens at a time. */
-const grp = g => K.GROUPS.find(x => x[0] === g)[1].map(a => a[0]), KT = [['Kundli', []], ['Basics', grp('Basics')], ['Dasha', grp('Dasha')], ['Predictions', grp('Detailed predictions')], ['Yogas', grp('Yogas and doshas')], ['KP', ['kp']], ['Lal Kitab', ['lal']], ['Varshphal', ['varsh']], ['Strength', grp('Strength')], ['Others', grp('Other systems').filter(k => !['kp', 'lal', 'varsh'].includes(k))]];
+const grp = g => K.GROUPS.find(x => x[0] === g)[1].map(a => a[0]), KT = [['Kundli', []], ['Basics', grp('Basics')], ['Dasha', grp('Dasha')], ['Predictions', grp('Detailed predictions')], ['Yogas', grp('Yogas and doshas')], ['KP', ['kp', 'kpx']], ['Lal Kitab', ['lal', 'debts']], ['Varshphal', ['varsh']], ['Strength', grp('Strength')], ['Others', grp('Other systems').filter(k => !['kp', 'kpx', 'lal', 'debts', 'varsh'].includes(k))]];
 let shut = true;
 const tabOf = k => k ? KT.findIndex(t => t[1].includes(k)) : 0;
 function tabs(k) {
@@ -184,11 +191,11 @@ async function ask(q) {
 }
 
 /* ---------- report ---------- */
-function picker() { const keep = load('report3', null); $('plist').innerHTML = K.GROUPS.map(([g, a]) => `<fieldset><legend>${T(g)}</legend>${a.map(([k, n]) => `<label><input type="checkbox" value="${k}" ${!keep || keep.includes(k) ? 'checked' : ''}>${T(n)}</label>`).join('')}</fieldset>`).join(''); tick(); $('pmsg').textContent = ''; $('psave').hidden = true; }
+function picker() { const keep = load('report4', null); $('plist').innerHTML = K.GROUPS.map(([g, a]) => `<fieldset><legend>${T(g)}</legend>${a.map(([k, n]) => `<label><input type="checkbox" value="${k}" ${!keep || keep.includes(k) ? 'checked' : ''}>${T(n)}</label>`).join('')}</fieldset>`).join(''); tick(); $('pmsg').textContent = ''; $('psave').hidden = true; }
 const boxes = () => [...$('plist').querySelectorAll('input')], tick = () => { const b = boxes(), n = b.filter(x => x.checked).length; $('pall').checked = n === b.length; $('pall').indeterminate = n > 0 && n < b.length; $('pmake').disabled = !n; };
 let pdf;
 async function makePdf() {
-  const on = boxes().filter(b => b.checked).map(b => b.value), keys = K.ORDER.filter(k => on.includes(k)); save('report3', keys); $('pmake').disabled = true; $('psave').hidden = true; K.style = set.style;
+  const on = boxes().filter(b => b.checked).map(b => b.value), keys = K.ORDER.filter(k => on.includes(k)); save('report4', keys); $('pmake').disabled = true; $('psave').hidden = true; K.style = set.style;
   try { const s = secs(), all = K.GROUPS.flatMap(g => g[1]), { p, c } = cur, [h, m, x] = p.time.split(':').map(Number); const has = k => keys.includes(k), get = k => k === 'charts' && has('planets') ? s.charts().map(b => ({ ...b, items: b.items.slice(2) })) : k === 'bhava' && has('charts') ? s.bhava().slice(0, 1) : s[k]();
     pdf = await K.report(keys.map(get), keys.map(k => T(all.find(a => a[0] === k)[1])), { name: p.name, moon: c.planets.Moon.sign, foot: `${K.dateText(p.date)}, ${K.h12(h, m, x)}, ${p.place}`, lines: [K.dateText(p.date) + ', ' + K.h12(h, m, x), p.place, `${T('Lagna')}: ${K.sg(c.asc.sign)}   ${T('Moon sign')}: ${K.sg(c.planets.Moon.sign)}`] }, n => $('pmsg').textContent = `${T('Making page')}: ${n}`);
     $('pmsg').textContent = `PDF: ${pdf.pages} / ${(pdf.blob.size / 1048576).toFixed(1)} MB`; $('psave').hidden = false;
@@ -226,7 +233,7 @@ function show() {
   const h = location.hash.slice(1), tb = /^t-([1-9])$/.exec(h), k = tb ? KT[tb[1]][1][0] : h.startsWith('k-') && K.GROUPS.some(g => g[1].some(a => a[0] === h.slice(2))) ? h.slice(2) : '', t = !made ? 'new' : k ? 'kundli' : TABS.includes(h) ? h : 'new', first = t === 'new';
   $('v-new').hidden = !first; $('nav').hidden = $('foot').hidden = first;
   TABS.forEach(x => $('v-' + x).hidden = x !== t || !!k); $('v-section').hidden = !k || first; document.querySelectorAll('nav a').forEach(a => a.hash === '#' + t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('ktabs').hidden = t !== 'kundli'; if (first) return; shut = !!tb; if (t === 'kundli') tabs(k); if (k) section(k); else ({ kundli: home, matching, panchang, horoscope: horo, ask: drawChat })[t]();
+  $('ktabs').hidden = t !== 'kundli'; if (first) return; shut = !!tb; if (t === 'kundli') tabs(k); if (k) section(k); else ({ kundli: () => { home(); wall(); }, matching, panchang, horoscope: horo, ask: drawChat })[t]();
 }
 function run(k) { if (k === '') { const p = read(''); if (!p) return false; const other = JSON.stringify(p) !== JSON.stringify(cur?.p); cur = { p, c: J.chart(p, opt()) }; if (other) { age = null; sign = null; chat = []; } show(); return true; } show(); return true; }
 const hostTheme = document.documentElement.dataset.theme;
@@ -241,6 +248,7 @@ function start(d) {
   lang(); if (!run('')) { made = false; vals[''] = { ...SAMPLE[''] }; build(''); run(''); }
   if (!made) { vals[''] = { ...(d?.vals?.[''] || {}) }; build(''); }
 }
+$('wall').onclick = e => { const b = e.target.closest('button'); if (b) { zoom(+b.dataset.i); $('zoom').showModal(); } }; $('zp').onclick = () => zoom(at - 1); $('zn').onclick = () => zoom(at + 1);
 $('which').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.k; home(); $('which').querySelector(`[data-k=${view}]`).focus(); } };
 $('chart').onclick = $('chart').onkeydown = e => { const g = e.target.closest('.hs'); if (!g || e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); sel = +g.dataset.h; home(); if (e.type === 'keydown') $('chart').querySelector(`[data-h="${sel}"]`).focus(); };
 document.addEventListener('click', e => { if (e.target.id === 'parse') parse(); });

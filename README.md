@@ -1,4 +1,6 @@
-# ஓம் நமசிவாய ஜோதிட சாஸ்திர பாடசாலை
+# ஆதிரைக்கணி (Aathiraikani)
+
+ஓம் நமசிவாய ஜோதிட சாஸ்திர பாடசாலை
 
 A kundli (birth chart), matching and panchang app in English, Tamil, Hindi and Telugu.
 It is a static site: no server, no build step. All calculation happens in the browser, and saved kundlis stay on that device.

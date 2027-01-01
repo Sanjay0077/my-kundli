@@ -13,6 +13,7 @@ Mixed|கலவை|मिश्रित|మిశ్రమం
 Unfavourable|பாதகம்|अशुभ|ప్రతికూలం`.split('\n')) { const [en, ta, hi, te] = r.split('|'); window.DICT[en] = { en, ta, hi, te }; }
 /* English sentences that start with a stored phrase get their capital letter */
 Object.assign(window.DICT, {
+  APP: { en: 'Aathiraikani', ta: 'ஆதிரைக்கணி', hi: 'आदिरैकणि', te: 'ఆదిరైకణి' },
   BRAND: { en: 'Om Namasivaya Jothida Sasthira Padasalai', ta: 'ஓம் நமசிவாய ஜோதிட சாஸ்திர பாடசாலை', hi: 'ॐ नमः शिवाय ज्योतिष शास्त्र पाठशाला', te: 'ఓం నమఃశివాయ జ్యోతిష శాస్త్ర పాఠశాల' },
   MOTTO: { en: 'Live well and prosper. May the sastra grow.', ta: 'வாழ்க வளமுடன், வளர்க சாஸ்திரம்', hi: 'सुखी रहें, समृद्ध रहें। शास्त्र की वृद्धि हो।', te: 'సుఖసంతోషాలతో వర్ధిల్లండి. శాస్త్రం వృద్ధి చెందాలి.' },
   'Create a kundli': { en: 'Create a kundli', ta: 'ஜாதகம் கணிக்க', hi: 'कुंडली बनाएँ', te: 'జాతకం చూడండి' },

@@ -240,7 +240,7 @@ const hostTheme = document.documentElement.dataset.theme;
 function theme() { const v = set.theme === 'auto' ? hostTheme : set.theme, d = document.documentElement.dataset; if (v) d.theme = v; else delete d.theme; }
 /* settings changed: recalculate the open chart without touching the form */
 function redo() { cur = { p: cur.p, c: J.chart(cur.p, opt()) }; $('ayan2').value = set.ayan; show(); }
-function lang() { K.lang = set.lang; document.documentElement.lang = set.lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t)); document.title = T('BRAND'); $('qin').placeholder = T('Ask about this kundli'); $('note').placeholder = T('Write notes for this kundli'); FK.forEach(build); }
+function lang() { K.lang = set.lang; document.documentElement.lang = set.lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t)); document.title = T('APP'); $('qin').placeholder = T('Ask about this kundli'); $('note').placeholder = T('Write notes for this kundli'); FK.forEach(build); }
 function start(d) {
   let last = load('last', null); if (last?.name === SAMPLE[''].name && last.date === SAMPLE[''].date) last = null; made = !!last;
   for (const k of FK) vals[k] = { ...SAMPLE[k], ...(k === '' && last || {}), ...(d?.vals?.[k] || {}) };

@@ -7,8 +7,10 @@
   const odd = s => s % 2 === 0, diff = (a, b) => { const x = mod(a - b, 360); return x > 180 ? 360 - x : x; };
   const sid = (b, ms, o) => { const t = at(ms); return r360((b === 'Rahu' ? J.node(t, o.node) : b === 'Ketu' ? J.node(t, o.node) + 180 : J.tropical(b, t)) - J.ayanamsa(o.ayan, t)); };
 
-  /* ---------- sixteen divisional charts ---------- */
+  /* ---------- divisional charts ---------- */
   const VARGAS = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60];
+  /* every divisional chart shown: the sixteen plus D5, D6, D8, D11, D81, D108 and D144 */
+  const ALLV = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144];
   function varga(n, lon) {
     const l = r360(lon + 1e-9), s = Math.floor(l / 30), d = l - s * 30, k = Math.floor(d * n / 30), m = s % 3;
     switch (n) {
@@ -16,6 +18,13 @@
       case 2: return odd(s) === d < 15 ? 4 : 3;
       case 3: return (s + 4 * k) % 12;
       case 4: return (s + 3 * k) % 12;
+      case 5: return (odd(s) ? [0, 10, 8, 2, 6] : [1, 5, 11, 9, 7])[k];
+      case 6: return ((odd(s) ? 0 : 6) + k) % 12;
+      case 8: return ([0, 8, 4][m] + k) % 12;
+      case 11: return (12 - s + k) % 12;
+      case 81: return Math.floor(l * 81 / 30) % 12;
+      case 108: return (s * 9 + Math.floor(k / 12) + k % 12) % 12;     // dwadasamsa of the navamsa
+      case 144: return (s + Math.floor(k / 12) + k % 12) % 12;         // dwadasamsa of the dwadasamsa
       case 7: return (s + (odd(s) ? 0 : 6) + k) % 12;
       case 9: return Math.floor(l * 9 / 30) % 12;
       case 10: return (s + (odd(s) ? 0 : 8) + k) % 12;
@@ -294,6 +303,6 @@
   const panchak = (from, n, o) => periods(from, n, o, ms => sid('Moon', ms, o) >= 300 - 20 / 3);
   const bhadra = (from, n, o) => periods(from, n, o, ms => { const k = Math.floor(mod(J.tropical('Moon', at(ms)) - J.tropical('Sun', at(ms)), 360) / 6); return k > 0 && k < 57 && k % 7 === 0; });
 
-  const api = { VARGAS, varga, sripati, placidus, kp, nat, tmp, comp, dignity, combust, ashtaka, shadbala, yogini, YG, YGL, chara, sadeSati, karakas, arudha, lalDasha, varsh, yogas, transit, upagraha: c => UPA(c.planets.Sun.lon), hora, choghadiya, muhurta, lagnas, days, festivals, fasts, panchak, bhadra, sid, P7, inHouse };
+  const api = { VARGAS, ALLV, varga, sripati, placidus, kp, nat, tmp, comp, dignity, combust, ashtaka, shadbala, yogini, YG, YGL, chara, sadeSati, karakas, arudha, lalDasha, varsh, yogas, transit, upagraha: c => UPA(c.planets.Sun.lon), hora, choghadiya, muhurta, lagnas, days, festivals, fasts, panchak, bhadra, sid, P7, inHouse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Feat = api;
 })(typeof window !== 'undefined' ? window : globalThis);

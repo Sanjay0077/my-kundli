@@ -201,7 +201,18 @@ async function makePdf() {
     $('pmsg').textContent = `PDF: ${pdf.pages} / ${(pdf.blob.size / 1048576).toFixed(1)} MB`; $('psave').hidden = false;
   } catch (e) { console.error(e); $('pmsg').textContent = T('The PDF could not be saved. Try again.'); } $('pmake').disabled = false;
 }
-function savePdf() { const a = document.createElement('a'), u = URL.createObjectURL(pdf.blob); a.href = u; a.download = 'kundli-' + (cur.p.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report') + '.pdf'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); $('pmsg').textContent = T('Saved'); }
+function savePdf() { const name = 'kundli-' + (cur.p.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report') + '.pdf';
+  if (window.AndroidApp) { const r = new FileReader(); r.onload = () => { const d = r.result.slice(r.result.indexOf(',') + 1); AndroidApp.begin(name); for (let i = 0; i < d.length; i += 1048576) AndroidApp.chunk(d.slice(i, i + 1048576)); AndroidApp.end(); }; r.readAsDataURL(pdf.blob); return; }
+  const a = document.createElement('a'), u = URL.createObjectURL(pdf.blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); $('pmsg').textContent = T('Saved'); }
+window.androidSaved = ok => { $('pmsg').textContent = T(ok ? 'Saved' : 'The PDF could not be saved. Try again.'); };
+/* installing the website as an app */
+{ for (const row of `INST|Install as an app|செயலியாக நிறுவுக|ऐप के रूप में लगाएँ|యాప్‌గా ఇన్‌స్టాల్ చేయండి
+INSTI|On iPhone: open this page in Safari, tap the Share button, then "Add to Home Screen".|iPhone: இந்தப் பக்கத்தை Safari-இல் திறந்து, Share பொத்தானைத் தட்டி, "Add to Home Screen" என்பதைத் தேர்ந்தெடுங்கள்.|iPhone: यह पेज Safari में खोलें, Share बटन दबाएँ, फिर "Add to Home Screen" चुनें।|iPhone: ఈ పేజీని Safariలో తెరిచి, Share బటన్ నొక్కి, "Add to Home Screen" ఎంచుకోండి.
+INSTA|Open the browser menu (⋮) and choose "Install app" or "Add to Home screen".|உலாவியின் மெனுவை (⋮) திறந்து "Install app" அல்லது "Add to Home screen" என்பதைத் தேர்ந்தெடுங்கள்.|ब्राउज़र का मेनू (⋮) खोलें और "Install app" या "Add to Home screen" चुनें।|బ్రౌజర్ మెనూ (⋮) తెరిచి "Install app" లేదా "Add to Home screen" ఎంచుకోండి.`.split('\n')) { const [k, en, ta, hi, te] = row.split('|'); window.DICT[k] = { en, ta, hi, te }; }
+  let ask = null; const b = $('inst'), web = !window.AndroidApp && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
+  b.hidden = !web; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { b.hidden = true; $('insth').hidden = true; });
+  b.onclick = () => { if (ask) { ask.prompt(); ask = null; return; } const h = $('insth'); h.dataset.k = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'INSTI' : 'INSTA'; h.textContent = T(h.dataset.k); h.hidden = false; };
+  if (!window.AndroidApp && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); }
 
 /* ---------- open kundli: recent, on this device, cloud ---------- */
 const key = p => [p.name, p.date, p.time, p.place].join('|'), docId = p => { let a = 5381, b = 52711; for (const ch of key(p)) { const c = ch.codePointAt(0); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return 'k' + a.toString(36) + b.toString(36); };

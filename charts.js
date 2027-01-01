@@ -93,7 +93,7 @@ K.sections = x => {
     varsh: () => { const v = F.varsh(c, P, o, x.age ?? Math.max(0, new Date().getFullYear() - +P.date.slice(0, 4))).chart; return more(varsh(), (n, s) => period(s, n, v.planets[n].house, mark(n, v.planets[n].house, v.planets[n].sign))); }
   }))({ ...S, ...R }));
   /* every chart, in groups, for the first page */
-  R.wall = () => { const first = k => R[k]().filter(b => b.t === 'charts').flatMap(b => b.items), a = av(); return [['Main charts', first('charts')], ['Divisional charts', first('shodash').filter(i => ![1, 9].some(v => same(i, K.chartOf(c, v))))], ['Other systems', [kpc(), west(), ...first('jaimini'), ...first('lal'), ...first('varsh'), ...first('transit')]], ['Ashtakavarga', [sarva(a), ...F.P7.map(n => one(a, n))]]]; };
+  R.wall = () => { const first = k => R[k]().filter(b => b.t === 'charts').flatMap(b => b.items), a = av(); return [['Main charts', first('charts')], ['Divisional charts', first('shodash')], ['Other systems', [kpc(), west(), ...first('jaimini'), ...first('lal'), ...first('varsh'), ...first('transit')]], ['Ashtakavarga', [sarva(a), ...F.P7.map(n => one(a, n))]]]; };
   return R;
 };
 }

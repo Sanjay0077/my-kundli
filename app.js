@@ -54,7 +54,7 @@ const row = (r, i) => `<tr class="${r.now ? 'now' : ''}">${r.map((v, j) => j ? `
 const html = b => b.t === 'h' ? `<h3 class="gap">${esc(b.s)}</h3>` : b.t === 'p' ? `<p>${esc(b.s)}</p>`
   : b.t === 'kv' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<table class="kv"><tbody>${b.rows.map(row).join('')}</tbody></table></div>`
   : b.t === 'table' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="scroll" tabindex="0"><table class="${b.wide || b.head.length > 4 ? 'wide' : ''}"><thead><tr>${b.head.map((h, i) => `<th${i ? '' : ' class="name"'}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(row).join('')}</tbody></table></div></div>`
-  : b.t === 'break' ? '' : b.t === 'panel' ? `<div class="card panel">${typeof b.icon === 'number' ? `<i aria-hidden="true">${String.fromCodePoint(0x2648 + b.icon)}\uFE0E</i>` : `<img alt="" src="${pic(b.icon)}">`}<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>${b.chips ? `<div class="chipr">${b.chips.map(a => `<span>${esc(a[1])}: <b>${esc(a[0])}</b></span>`).join('')}</div>` : ''}</div>`
+  : b.t === 'break' ? '' : b.t === 'panel' ? `<div class="card panel">${typeof b.icon === 'number' ? `<i aria-hidden="true">${String.fromCodePoint(0x2648 + b.icon)}\uFE0E</i>` : `<img alt="" src="${pic(b.icon)}">`}<h3>${esc(b.title)}</h3><p>${esc(K.caps(b.text))}</p>${b.chips ? `<div class="chipr">${b.chips.map(a => `<span>${esc(a[1])}: <b>${esc(a[0])}</b></span>`).join('')}</div>` : ''}</div>`
   : b.t === 'info' ? `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="info">${b.items.map(a => `<div><b>${esc(a[1])}</b><span>${esc(a[0])}</span></div>`).join('')}</div></div>`
   : b.t === 'bodies' ? `<div class="bod">${b.items.map(a => `<div><img alt="" src="${pic(a.n)}"><b>${T(a.n)}</b><span>${esc(a.a)}</span><span>${esc(a.b)}</span></div>`).join('')}</div>`
   : b.t === 'charts' ? `<div class="charts">${b.items.map(c => `<figure><figcaption>${esc(c.title)}</figcaption>${svg(c)}</figure>`).join('')}</div>`
@@ -196,8 +196,8 @@ const boxes = () => [...$('plist').querySelectorAll('input')], tick = () => { co
 let pdf;
 async function makePdf() {
   const on = boxes().filter(b => b.checked).map(b => b.value), keys = K.ORDER.filter(k => on.includes(k)); save('report4', keys); $('pmake').disabled = true; $('psave').hidden = true; K.style = set.style;
-  try { const s = secs(), all = K.GROUPS.flatMap(g => g[1]), { p, c } = cur, [h, m, x] = p.time.split(':').map(Number); const has = k => keys.includes(k), get = k => k === 'charts' && has('planets') ? s.charts().map(b => ({ ...b, items: b.items.slice(2) })) : k === 'bhava' && has('charts') ? s.bhava().slice(0, 1) : s[k]();
-    pdf = await K.report(keys.map(get), keys.map(k => T(all.find(a => a[0] === k)[1])), { name: p.name, moon: c.planets.Moon.sign, foot: `${K.dateText(p.date)}, ${K.h12(h, m, x)}, ${p.place}`, lines: [K.dateText(p.date) + ', ' + K.h12(h, m, x), p.place, `${T('Lagna')}: ${K.sg(c.asc.sign)}   ${T('Moon sign')}: ${K.sg(c.planets.Moon.sign)}`] }, n => $('pmsg').textContent = `${T('Making page')}: ${n}`);
+  try { const s = secs(), { p, c } = cur, [h, m, x] = p.time.split(':').map(Number);
+    const plan = K.pdfPlan(s, cur, keys); pdf = await K.report(plan.sections, plan.titles, { name: p.name, moon: c.planets.Moon.sign, foot: `${K.dateText(p.date)}, ${K.h12(h, m, x)}, ${p.place}`, lines: [K.dateText(p.date) + ', ' + K.h12(h, m, x), p.place, `${T('Lagna')}: ${K.sg(c.asc.sign)}   ${T('Moon sign')}: ${K.sg(c.planets.Moon.sign)}`] }, n => $('pmsg').textContent = `${T('Making page')}: ${n}`);
     $('pmsg').textContent = `PDF: ${pdf.pages} / ${(pdf.blob.size / 1048576).toFixed(1)} MB`; $('psave').hidden = false;
   } catch (e) { console.error(e); $('pmsg').textContent = T('The PDF could not be saved. Try again.'); } $('pmake').disabled = false;
 }
